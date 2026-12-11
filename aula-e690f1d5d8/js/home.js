@@ -59,8 +59,11 @@
   function tamanhos() {
     for (const el of [...Object.values(cards), convite].filter(Boolean)) { el.style.width = cw + 'px'; el.style.height = ch + 'px'; }
   }
-  function abrir(k) {
+  function guardar() {
     try { localStorage.setItem('aula.plano', JSON.stringify(sel ? sel.plano : [])); localStorage.setItem('aula.aluno', sel ? sel.nome : ''); sessionStorage.setItem('aula.sel', sel ? String(sel.id) : ''); sessionStorage.setItem('aula.foto', (sel && sel.foto) || ''); } catch (e) {}
+  }
+  function abrir(k) {
+    guardar();
     document.body.animate([{opacity:1},{opacity:0}], {duration:200, fill:'forwards'}).finished.then(() => location.href = `tema.html?t=${k}`);
   }
 
@@ -140,7 +143,8 @@
     const plano = aluno.plano.filter(k => cards[k]);
     document.querySelectorAll('.bola').forEach(b => b.classList.toggle('on', b.dataset.id == aluno.id));
     $('#todos').classList.remove('on');
-    legenda.innerHTML = `${esc(aluno.nome)} · plano da aula<small>${plano.length} ${plano.length === 1 ? 'tema' : 'temas'} · na ordem em que vamos conversar</small>`;
+    legenda.innerHTML = `${esc(aluno.nome)} · plano da aula<small>${plano.length} ${plano.length === 1 ? 'tema' : 'temas'} · na ordem em que vamos conversar</small><button class="lpdf">PDF da mentoria</button>`;
+    const pb = legenda.querySelector('.lpdf'); if (pb) pb.onclick = () => { guardar(); Aula.material.abrir(); };
     legenda.classList.add('on');
     if (!plano.length) { legenda.innerHTML = `${esc(aluno.nome)}<small>ainda sem plano de aula no app Mentoria</small>`; }
     const ns = plano.length ? nos(plano.length) : [];

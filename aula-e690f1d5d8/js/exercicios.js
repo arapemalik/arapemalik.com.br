@@ -176,8 +176,8 @@
       ${c.prop ? `<p class="xp">Propósito nos mais compartilhados: <b>${esc(baixo(c.prop))}</b>.</p>` : ''}${txt(s, 'procura') ? `<p class="xp">O público também procura: <b>${esc(txt(s, 'procura'))}</b>.</p>` : ''}
       <p class="xp">${fazer}</p></div></div>`;
   }
-  function fimPersona(s, el, quem, nome) {
-    const meus = valoresDe(quem, s), g = i => lista(s, 'p' + i)[0], cab = t => t.split(':')[0];
+  function frasesPersona(s) {
+    const g = i => lista(s, 'p' + i)[0], cab = t => t.split(':')[0];
     const f = [];
     if (g(1)) f.push(`Cria para ${baixo(g(1))}.`);
     if (g(3)) f.push(`A comunicação é ${baixo(g(3))}.`);
@@ -185,9 +185,13 @@
     if (g(5)) f.push(`Na própria história, é ${baixo(g(5))}.`);
     if (g(6)) f.push(`A vantagem está ${baixo(g(6)).replace('minha', 'sua').replace('meu', 'seu').replace('aplico', 'aplica')}.`);
     if (g(7)) f.push(`Em público, é ${baixo(cab(g(7)))}.`);
-    if (g(8)) f.push(`Quem acompanha se sente ${baixo(g(8))}.`);
+    if (g(8)) f.push(`A pessoa que acompanha se sente ${baixo(g(8))}.`);
     if (g(9)) f.push(`O ritual é ${baixo(g(9))}.`);
     if (g(10)) f.push(`A exposição da vida pessoal é ${baixo(cab(g(10)))}.`);
+    return f;
+  }
+  function fimPersona(s, el, quem, nome) {
+    const meus = valoresDe(quem, s), f = frasesPersona(s);
     if (!f.length) return vazio;
     const juntos = PILARES.map((p, i) => [p[0], s['p' + (i + 1)] || {}]).filter(([, r]) => r.juntos);
     const texto = `${nome}: ${f.join(' ')}${meus.length ? ` Não negocia: ${meus.join(', ')}.` : ''}${juntos.length ? `\n\nPara criar juntos:\n${juntos.map(([t, r]) => `- ${t}${r.plano ? ': ' + r.plano : ''}`).join('\n')}` : ''}`;
@@ -246,7 +250,7 @@
     const salvar = () => gravar(id, quem, s);
     const ir = d => {
       const min = pessoas ? -1 : 0, novo = Math.max(min, Math.min(ex.passos.length + 1, i + d));
-      if ((i > ex.passos.length || i === ex.passos.length && !plano(id, quem, nome)) && d > 0) return quem ? escolher(null) : fechar();   // terminou a personalidade → o mesmo exercício com o mentorado
+      if ((i > ex.passos.length || i === ex.passos.length && !plano(id, quem, nome)) && d > 0) { if (quem) return escolher(null); fechar(); if (i > ex.passos.length && Aula.material && !Aula.material.faltam().length) Aula.material.abrir(true); return; }   // terminou a personalidade → o mesmo exercício com o mentorado
       if (novo === i) return; i = novo; desenha(d);
     };
     function desenha(d = 1) {
@@ -260,7 +264,7 @@
         const ja = exemplo(), f = alunoFoto();
         main.innerHTML = `<div class="xt"><h2>Quem vamos analisar?</h2><p>Primeiro uma personalidade: respondam como ela responderia. No fim, o mesmo exercício com ${esc(alunoNome() || 'você')}.</p></div><div class="xops fotos quem">${COMUNICADORES.map(([k, t]) => `<button class="xop f ${k === ja ? 'on' : ''}" data-q="${k}"><img src="${FOTO(k)}" alt=""><span>${esc(t)}</span></button>`).join('')}<button class="xop f eu ${f ? 'cf' : ''}" data-q="">${f ? `<img src="${esc(f)}" alt="">` : ''}<span>${esc(alunoNome() || 'Agora é com você')}</span></button></div>`;
         main.querySelectorAll('[data-q]').forEach(b => b.onclick = () => escolher(b.dataset.q));
-      } else if (i > n) main.innerHTML = telaTreino(id, quem, nome, el);
+      } else if (i > n) { main.innerHTML = telaTreino(id, quem, nome, el); if (!quem) { s.feito = 1; salvar(); } }   // feito: conta para o PDF final
       else if (i === n) main.innerHTML = ex.fim(s, el, quem, nome);
       else {
         const r = s[p.id] ||= {op: []}; r.op ||= [];
@@ -318,5 +322,5 @@
     q('.ref').onclick = () => { if (!confirm('Apagar as respostas deste exercício e começar de novo?')) return; s = {}; salvar(); i = 0; desenha(-1); };
     if (ja !== undefined) escolher(ja); else desenha(1);
   }
-  Aula.ex = {abrir, EX, NICHOS, FOTO, curto: id => EX[id] ? EX[id].curto(ler(id)) : '', nichoAtual: () => { const r = placarNicho(ler('nicho')); return r.length ? r[0][0] : null; }};
+  Aula.ex = {dados: {ler, gravar, lista, txt, plano, comparar, placarNicho, placar, acertos, valoresDe, frasesPersona, alunoNome, alunoFoto, LINHAS, PILARES}, abrir, EX, NICHOS, FOTO, curto: id => EX[id] ? EX[id].curto(ler(id)) : '', nichoAtual: () => { const r = placarNicho(ler('nicho')); return r.length ? r[0][0] : null; }};
 })();

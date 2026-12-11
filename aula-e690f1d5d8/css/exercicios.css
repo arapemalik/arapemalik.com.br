@@ -50,3 +50,7 @@ body.exon{overflow:hidden!important}
 @media (max-width:899px){.xo>header{padding:12px 14px;gap:10px;font-size:14px}.xo>footer{padding:10px 14px 16px}.xb{padding:11px 18px;font-size:16px}.xq1.cf{grid-template-columns:1fr}.xq1 figure{max-width:190px;margin:26px 0 0 10px}.xq1 figure img{aspect-ratio:1/1}
   .xres{flex-direction:column;align-items:flex-start}.xres>img{width:150px}.x2,.xtr{grid-template-columns:1fr}.xops{grid-template-columns:1fr}.xops.muitas,.xops.fotos{grid-template-columns:1fr 1fr}.xop i{font-size:24px}}
 @media (prefers-reduced-motion:reduce){.xrev{animation:none}.xbar i{transition:none}}
+
+/* tela do PDF final */
+.xcomb label{display:block;margin-top:18px;font-size:17px;font-weight:600}.xcomb textarea{margin-top:8px;font-weight:400}.xmat .xtr{align-items:start}.xmat li small{margin:4px 0 0;color:#ffd23f}
+.lpdf{pointer-events:auto;display:block;margin:10px auto 0;padding:7px 18px;border-radius:99px;background:#ffffff1c;color:#fff;font-family:var(--cond);font-weight:700;font-size:15px}.lpdf:hover{background:#ffffff33}
