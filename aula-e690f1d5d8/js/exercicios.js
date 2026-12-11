@@ -206,6 +206,28 @@
   }
   function fimMitos(s) { return `<div class="xres"><img src="midia/v-eua.jpg" alt=""><div><small>resultado</small><h2>${acertos(s)} de ${EX.mitos.passos.length}</h2><p class="xp">Agora a pergunta que importa: qual regra faz sentido quebrar no seu conteúdo?</p></div></div>`; }
 
+  /* ---------- depois da análise: conselho e treino (textos em conselhos.js) ---------- */
+  function plano(id, quem, nome) {
+    const s = ler(id, quem), c = {quem, nome};
+    if (id === 'persona') Object.assign(c, {pilares: PILARES.map(p => p[0]), valores: valoresDe(quem, s)});
+    if (id === 'nicho') Object.assign(c, {placar: placarNicho(s), nichos: NICHOS});
+    if (id === 'comunidade') c.comparar = comparar(quem);
+    if (id === 'linha') c.placar = placar(s);
+    if (id === 'mitos') { const f = EX.mitos.passos.filter(p => lista(s, p.id).length); Object.assign(c, {respondidas: f.length, erros: f.filter(p => lista(s, p.id)[0] !== (p.certo ? 'Verdade' : 'Mito')).map(p => `«${p.t}» é ${p.certo ? 'verdade' : 'mito'}.`)}); }
+    const r = CONSELHOS[id](s, c);
+    if (r) r.dicas = r.dicas.filter(Boolean).slice(0, 3);
+    return r;
+  }
+  function telaTreino(id, quem, nome, el) {
+    const r = plano(id, quem, nome); if (!r) return vazio;
+    const [t, passos, sinal] = r.treino, tit = quem ? `O que aprender com ${nome}` : 'Como chegar lá';
+    const texto = `${EX[id].titulo} ${id === 'mitos' ? '' : `(${nome})`}\n\n${tit}\n${r.dicas.map(d => '- ' + d).join('\n')}\n\nTreino: ${t}\n${passos.map((p, i) => `${i + 1}. ${p}`).join('\n')}\nFuncionou se: ${sinal}`;
+    setTimeout(() => { const b = el.querySelector('#xcop'); if (b) b.onclick = () => navigator.clipboard.writeText(texto).then(() => toast('Copiado.'), () => toast('Não deu para copiar.')); });
+    return `<div class="xtr"><section><h2>${esc(tit)}</h2><ul>${r.dicas.map(d => `<li>${esc(d)}</li>`).join('')}</ul>
+      ${!quem && r.tem.length ? `<small>já tem</small>${chips(r.tem)}` : ''}${!quem && r.falta.length ? `<small>falta firmar</small>${chips(r.falta, 'ab')}` : ''}</section>
+      <section class="xtc"><small>treino</small><h2>${esc(t)}</h2><ol>${passos.map(p => `<li>${esc(p)}</li>`).join('')}</ol><p><b>Funcionou se:</b> ${esc(sinal)}</p><button id="xcop" class="xb sec">Copiar</button></section></div>`;
+  }
+
   /* ---------- tela cheia ---------- */
   function abrir(id, aoFechar, ja) {
     const ex = EX[id]; if (!ex) return;
@@ -223,22 +245,23 @@
     const fechar = () => { document.removeEventListener('keydown', tecla, true); el.remove(); document.body.classList.remove('exon'); if (antes && antes.focus) antes.focus(); if (aoFechar) aoFechar(); };
     const salvar = () => gravar(id, quem, s);
     const ir = d => {
-      const min = pessoas ? -1 : 0, novo = Math.max(min, Math.min(ex.passos.length, i + d));
-      if (i === ex.passos.length && d > 0) return quem ? escolher(null) : fechar();   // terminou a personalidade → o mesmo exercício com o mentorado
+      const min = pessoas ? -1 : 0, novo = Math.max(min, Math.min(ex.passos.length + 1, i + d));
+      if ((i > ex.passos.length || i === ex.passos.length && !plano(id, quem, nome)) && d > 0) return quem ? escolher(null) : fechar();   // terminou a personalidade → o mesmo exercício com o mentorado
       if (novo === i) return; i = novo; desenha(d);
     };
     function desenha(d = 1) {
       const p = ex.passos[i], n = ex.passos.length;
-      q('.xbar i').style.width = Math.max(0, i) / n * 100 + '%';
-      q('.xn').textContent = i < 0 ? '' : i >= n ? 'resultado' : `${i + 1} / ${n}`;
+      q('.xbar i').style.width = Math.min(n, Math.max(0, i)) / n * 100 + '%';
+      q('.xn').textContent = i < 0 ? '' : i > n ? 'treino' : i === n ? 'resultado' : `${i + 1} / ${n}`;
       q('.xquem').innerHTML = i < 0 || !pessoas ? '' : `${fotoDe(quem) ? `<img src="${esc(fotoDe(quem))}" alt="">` : ''}${esc(nome)}`;
       q('[data-n="-1"]').style.visibility = i <= (pessoas ? -1 : 0) ? 'hidden' : ''; q('.ref').style.display = i >= n ? '' : 'none';
-      q('[data-n="1"]').textContent = i >= n ? (quem ? `Agora: ${alunoNome() ? alunoNome().split(' ')[0] : 'você'}` : 'Concluir') : i === n - 1 ? 'Ver resultado' : 'Próxima'; q('[data-n="1"]').style.visibility = i < 0 ? 'hidden' : '';
+      q('[data-n="1"]').textContent = i === n && plano(id, quem, nome) ? (quem ? 'O que aprender' : 'Como chegar lá') : i >= n ? (quem ? `Agora: ${alunoNome() ? alunoNome().split(' ')[0] : 'você'}` : 'Concluir') : i === n - 1 ? 'Ver resultado' : 'Próxima'; q('[data-n="1"]').style.visibility = i < 0 ? 'hidden' : '';
       if (i < 0) {
         const ja = exemplo(), f = alunoFoto();
         main.innerHTML = `<div class="xt"><h2>Quem vamos analisar?</h2><p>Primeiro uma personalidade: respondam como ela responderia. No fim, o mesmo exercício com ${esc(alunoNome() || 'você')}.</p></div><div class="xops fotos quem">${COMUNICADORES.map(([k, t]) => `<button class="xop f ${k === ja ? 'on' : ''}" data-q="${k}"><img src="${FOTO(k)}" alt=""><span>${esc(t)}</span></button>`).join('')}<button class="xop f eu ${f ? 'cf' : ''}" data-q="">${f ? `<img src="${esc(f)}" alt="">` : ''}<span>${esc(alunoNome() || 'Agora é com você')}</span></button></div>`;
         main.querySelectorAll('[data-q]').forEach(b => b.onclick = () => escolher(b.dataset.q));
-      } else if (i >= n) main.innerHTML = ex.fim(s, el, quem, nome);
+      } else if (i > n) main.innerHTML = telaTreino(id, quem, nome, el);
+      else if (i === n) main.innerHTML = ex.fim(s, el, quem, nome);
       else {
         const r = s[p.id] ||= {op: []}; r.op ||= [];
         const herda = p.valores ? lista(ler('valores', quem), 'valores') : [];   // já escolhidos no exercício de valores: só mostra
@@ -276,7 +299,7 @@
       main.scrollTop = 0;
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         main.querySelectorAll('h2,h3,.xt>p,textarea,figure,.xres>img').forEach((x, k) => x.animate([{opacity: 0, transform: `translateX(${d * 50}px)`}, {opacity: 1, transform: 'none'}], {duration: 480, delay: k * 40, easing: 'cubic-bezier(.2,1,.3,1)', fill: 'backwards'}));
-        main.querySelectorAll('.xop,.xmk button,.xchips span,.xpt i').forEach((x, k) => x.animate([{opacity: 0, transform: 'translateY(34px) scale(.94)'}, {opacity: 1, transform: 'none'}], {duration: 520, delay: 140 + k * 45, easing: 'cubic-bezier(.2,1.35,.4,1)', fill: 'backwards'}));
+        main.querySelectorAll('.xop,.xmk button,.xchips span,.xpt i,.xtr li').forEach((x, k) => x.animate([{opacity: 0, transform: 'translateY(34px) scale(.94)'}, {opacity: 1, transform: 'none'}], {duration: 520, delay: 140 + k * 45, easing: 'cubic-bezier(.2,1.35,.4,1)', fill: 'backwards'}));
       }
     }
     function tecla(e) {

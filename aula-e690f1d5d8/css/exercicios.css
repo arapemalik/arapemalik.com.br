@@ -38,8 +38,15 @@ body.exon{overflow:hidden!important}
 .xres .xb.sec{margin-top:24px}
 .xrev{margin-top:22px;padding:20px 24px;border-radius:4px 18px 4px 4px;background:#ffffff14;animation:xrev .45s cubic-bezier(.2,1.3,.4,1)}.xrev.ok{background:#ffffff14;box-shadow:0 0 0 3px #62e08a inset}
 .xrev b{font-family:var(--display);font-style:italic;font-size:40px;line-height:1;color:var(--c)}.xrev p{margin:8px 0;font-size:21px;line-height:1.35}.xrev a,.xrev small{color:#d8d4e8;font-size:14px}
+/* conselho + treino */
+.xtr{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,3.5vw,60px);align-items:center}.xtr h2{font-size:clamp(32px,3.4vw,56px)}
+.xtr ul,.xtr ol{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:16px;font-size:clamp(18px,1.5vw,25px);line-height:1.32}.xtr ul li{padding-left:18px;border-left:4px solid var(--c)}
+.xtr small{display:block;margin:20px 0 8px;font-size:15px;color:#c9c4dc}.xtr .xchips span{font-size:15px;padding:7px 14px}
+.xtc{background:var(--paper);color:#120f1c;border-radius:4px 40px 4px 4px;padding:clamp(22px,2.6vw,42px);box-shadow:0 8px 0 var(--c)}.xtc small{margin:0 0 8px;color:#4b4660}.xtc ol{counter-reset:t}
+.xtc li{counter-increment:t;display:flex;gap:14px}.xtc li::before{content:counter(t);flex:none;min-width:22px;font-family:var(--display);font-style:italic;font-weight:700;font-size:32px;line-height:1}
+.xtc p{margin:22px 0 0;font-size:clamp(16px,1.3vw,21px);line-height:1.35}.xtc .xb{margin-top:18px;background:#120f1c;color:#fff}
 @keyframes xrev{from{opacity:0;transform:scale(.94)}}
 .xo :focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (max-width:899px){.xo>header{padding:12px 14px;gap:10px;font-size:14px}.xo>footer{padding:10px 14px 16px}.xb{padding:11px 18px;font-size:16px}.xq1.cf{grid-template-columns:1fr}.xq1 figure{max-width:190px;margin:26px 0 0 10px}.xq1 figure img{aspect-ratio:1/1}
-  .xres{flex-direction:column;align-items:flex-start}.xres>img{width:150px}.x2{grid-template-columns:1fr}.xops{grid-template-columns:1fr}.xops.muitas,.xops.fotos{grid-template-columns:1fr 1fr}.xop i{font-size:24px}}
+  .xres{flex-direction:column;align-items:flex-start}.xres>img{width:150px}.x2,.xtr{grid-template-columns:1fr}.xops{grid-template-columns:1fr}.xops.muitas,.xops.fotos{grid-template-columns:1fr 1fr}.xop i{font-size:24px}}
 @media (prefers-reduced-motion:reduce){.xrev{animation:none}.xbar i{transition:none}}
