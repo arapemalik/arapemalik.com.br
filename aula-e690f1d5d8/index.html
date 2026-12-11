@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mentoria — a aula</title>
+<link rel="stylesheet" href="css/base.css?v=ebe37f">
+<link rel="stylesheet" href="css/home.css?v=ebe37f">
+<script>window.AULA_ONLINE=1;(()=>{const f=window.fetch.bind(window);window.fetch=(u,o)=>{u=String(u);
+if(u==='/api/temas')u='dados/temas.json?v=ebe37f';else if(u==='/api/alunos')return Promise.resolve(new Response('{"alunos":[]}'));
+else if(u.startsWith('/api/conteudo/'))u='dados/'+u.slice(14)+'.json?v=ebe37f';return f(u,o)}})()</script>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<style>.dock{display:none}@media (max-width:899px){html,body{height:auto;overflow:auto}
+body.home{overflow:auto!important}.topo{padding:0 20px}.fantasma{display:none}.palco{position:relative!important;inset:auto;padding:76px 18px 40px;display:grid;gap:14px}
+.card{position:relative!important;width:auto!important;height:auto!important;transform:none!important}.card.convite,.fios{display:none!important}
+.float{transform:none!important}.face{min-height:120px}.tit{font-size:24px}.res{font-size:16px}}</style>
+</head>
+<body class="home">
+<div class="fundo" aria-hidden="true"><i class="luz l1"></i><i class="luz l2"></i><span class="fantasma">a ligação</span></div>
+<header class="topo">
+  <div class="marca">Qual a <b>Ligação?</b> &nbsp;/&nbsp; Mentoria</div>
+  <div id="aviso" class="aviso" hidden></div>
+</header>
+<div id="legenda" class="legenda" aria-live="polite"></div>
+<main id="palco" class="palco">
+  <svg id="fios" class="fios" aria-hidden="true"></svg>
+</main>
+<nav class="dock" id="dock" aria-label="Alunos">
+  <button class="todos" id="todos" title="Mostrar todos os temas">Todos<small>10 temas</small></button>
+  <div class="bolas" id="bolas"></div>
+</nav>
+<div class="grain"></div>
+<script src="js/comum.js?v=ebe37f"></script>
+<script src="js/home.js?v=ebe37f"></script>
+</body>
+</html>
