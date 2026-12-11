@@ -74,3 +74,7 @@ body.home{background:
 .bola.on span{color:var(--acid)}
 #toast{position:fixed;left:50%;bottom:130px;transform:translate(-50%,10px);background:var(--paper);color:var(--txt);padding:10px 18px;border-radius:99px;font-size:13px;opacity:0;transition:.35s;z-index:99;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* muitos mentorados: a barra cabe na tela e rola para o lado (11/12/2026) */
+.dock{max-width:calc(100vw - 32px)}.todos{flex:none}.bolas{overflow-x:auto;padding:14px 8px 2px;margin:-14px 0 -2px;scrollbar-width:none}.bolas::-webkit-scrollbar{display:none}.bola{flex:none}
+@media (max-width:1500px){.bolas{gap:8px}.bola{width:62px}.bola .av{width:52px;height:52px}}

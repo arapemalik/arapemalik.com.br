@@ -17,7 +17,7 @@
       let plano = (a.plano || a.temas || []).map(p => typeof p === 'string' ? p : (p.chave || p.tema || p.assunto || p.id));
       plano = plano.filter((k, n) => ORDEM.includes(k) && plano.indexOf(k) === n);
       let foto = null;
-      if (a.foto || a.foto_url) foto = `/api/foto/${id}`;
+      if (a.foto || a.foto_url) foto = String(a.foto || '').startsWith('data:') ? a.foto : `/api/foto/${id}`;
       return {id, nome: a.nome || `Aluno ${i + 1}`, foto, plano};
     });
   } catch (e) { exemplo = true; }
@@ -60,7 +60,7 @@
     for (const el of [...Object.values(cards), convite].filter(Boolean)) { el.style.width = cw + 'px'; el.style.height = ch + 'px'; }
   }
   function abrir(k) {
-    try { localStorage.setItem('aula.plano', JSON.stringify(sel ? sel.plano : [])); localStorage.setItem('aula.aluno', sel ? sel.nome : ''); sessionStorage.setItem('aula.sel', sel ? String(sel.id) : ''); } catch (e) {}
+    try { localStorage.setItem('aula.plano', JSON.stringify(sel ? sel.plano : [])); localStorage.setItem('aula.aluno', sel ? sel.nome : ''); sessionStorage.setItem('aula.sel', sel ? String(sel.id) : ''); sessionStorage.setItem('aula.foto', (sel && sel.foto) || ''); } catch (e) {}
     document.body.animate([{opacity:1},{opacity:0}], {duration:200, fill:'forwards'}).finished.then(() => location.href = `tema.html?t=${k}`);
   }
 
@@ -145,7 +145,7 @@
     if (!plano.length) { legenda.innerHTML = `${esc(aluno.nome)}<small>ainda sem plano de aula no app Mentoria</small>`; }
     const ns = plano.length ? nos(plano.length) : [];
     temas.forEach((t, i) => {
-      const el = cards[t.chave], k = plano.indexOf(t.chave);
+      const el = cards[t.chave], k = plano.indexOf(t.chave); el.style.order = k < 0 ? 99 : k;
       if (k < 0) { el.classList.add('fora'); el.classList.remove('linha'); el.querySelector('.passo').style.opacity = 0;
         ir(el, destinoFora(el, i), {rigidez: 90, amort: 14, atraso: imediato ? 0 : rnd(0, 140)}, imediato); }
       else {
@@ -181,7 +181,7 @@
     fios.animate([{opacity: 1}, {opacity: 0}], {duration: 260, fill: 'forwards'}).finished.then(() => { if (!sel) { limparFios(); fios.getAnimations().forEach(a => a.cancel()); } });
     fecharConvite(imediato);
     temas.forEach((t, i) => {
-      const el = cards[t.chave]; el.classList.remove('fora', 'linha');
+      const el = cards[t.chave]; el.style.order = ''; el.classList.remove('fora', 'linha');
       const p = el.querySelector('.passo'); p.getAnimations().forEach(a => a.cancel()); p.style.opacity = 0;
       ir(el, repouso(i), {rigidez: 140, amort: 13, atraso: imediato ? 0 : i * 45}, imediato);
     });

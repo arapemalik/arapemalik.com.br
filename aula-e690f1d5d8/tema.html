@@ -4,12 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tema — Mentoria</title>
-<link rel="stylesheet" href="css/base.css?v=ebe37f">
-<link rel="stylesheet" href="css/tema.css?v=ebe37f">
-<link rel="stylesheet" href="css/exercicios.css?v=ebe37f">
-<script>window.AULA_ONLINE=1;(()=>{const f=window.fetch.bind(window);window.fetch=(u,o)=>{u=String(u);
-if(u==='/api/temas')u='dados/temas.json?v=ebe37f';else if(u==='/api/alunos')return Promise.resolve(new Response('{"alunos":[]}'));
-else if(u.startsWith('/api/conteudo/'))u='dados/'+u.slice(14)+'.json?v=ebe37f';return f(u,o)}})()</script>
+<link rel="stylesheet" href="css/base.css?v=de500e">
+<link rel="stylesheet" href="css/tema.css?v=de500e">
+<link rel="stylesheet" href="css/exercicios.css?v=de500e">
+<script>window.AULA_ONLINE=1;(()=>{
+const m=location.hash.match(/k=([\w-]{43})/);try{if(m){localStorage.setItem('aula.k',m[1]);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const alunos=async f=>{try{const k=(m&&m[1])||localStorage.getItem('aula.k');if(!k)throw 0;const b=new Uint8Array(await(await f('dados/a.bin?v=de500e')).arrayBuffer());
+const c=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},c,b.slice(12));
+document.body.classList.add('comalunos');return new Response(t)}catch(e){return new Response('{"alunos":[]}')}};const f=window.fetch.bind(window);window.fetch=(u,o)=>{u=String(u);
+if(u==='/api/temas')u='dados/temas.json?v=de500e';else if(u==='/api/alunos')return alunos(f);
+else if(u.startsWith('/api/conteudo/'))u='dados/'+u.slice(14)+'.json?v=de500e';return f(u,o)}})()</script>
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
 </head>
 <body class="tema">
@@ -39,8 +44,8 @@ else if(u.startsWith('/api/conteudo/'))u='dados/'+u.slice(14)+'.json?v=ebe37f';r
 </aside>
 <dialog id="dlg"></dialog>
 <div class="grain"></div>
-<script src="js/comum.js?v=ebe37f"></script>
-<script src="js/exercicios.js?v=ebe37f"></script>
-<script src="js/tema.js?v=ebe37f"></script>
+<script src="js/comum.js?v=de500e"></script>
+<script src="js/exercicios.js?v=de500e"></script>
+<script src="js/tema.js?v=de500e"></script>
 </body>
 </html>
